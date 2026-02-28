@@ -1,0 +1,83 @@
+com.tuapp.match
+domain
+├── model
+│   ├── User.kt
+│   ├── Profile.kt
+│   ├── Photo.kt
+│   ├── Interest.kt
+│   ├── Match.kt
+│   ├── SwipeAction.kt
+│   ├── Sexuality.kt
+│   ├── ZodiacSign.kt
+│   └── Gender.kt
+│
+├── usecase
+│   ├── GetProfilesForSwipe.kt
+│   ├── LikeProfile.kt
+│   ├── DislikeProfile.kt
+│   ├── GetMyProfile.kt
+│   ├── UpdateProfile.kt
+│   └── CalculateProfileStrength.kt
+data
+├── repository
+│   ├── AuthRepositoryImpl.kt
+│   ├── ProfileRepositoryImpl.kt
+│   └── MatchRepositoryImpl.kt
+│
+├── datasource
+│   ├── remote
+│   │   ├── FirebaseAuthDataSource.kt
+│   │   ├── FirebaseProfileDataSource.kt
+│   │   └── FirebaseMatchDataSource.kt
+│
+└── mapper
+    ├── ProfileMapper.kt
+    └── UserMapper.kt
+ui
+├── auth
+│   ├── LoginFragment.kt
+│   ├── RegisterFragment.kt
+│   └── AuthViewModel.kt
+│
+├── main
+│   ├── MainActivity.kt
+│   └── MainViewModel.kt
+│
+├── swipe
+│   ├── SwipeFragment.kt
+│   ├── SwipeViewModel.kt
+│   ├── SwipeAdapter.kt
+│   └── SwipeCardViewHolder.kt
+│
+├── profile
+│   ├── ProfileFragment.kt
+│   ├── EditProfileFragment.kt
+│   ├── ProfileViewModel.kt
+│   └── ProfileStrengthCalculator.kt
+│
+├── match
+│   ├── MatchesFragment.kt
+│   ├── MatchDetailFragment.kt
+│   └── MatchViewModel.kt
+│
+├── chat
+│   ├── ChatFragment.kt
+│   ├── ChatViewModel.kt
+│   └── ChatAdapter.kt
+core
+├── constants
+│   ├── AppConstants.kt
+│   └── FirebasePaths.kt
+│
+├── utils
+│   ├── DateUtils.kt
+│   ├── AgeUtils.kt
+│   └── DistanceUtils.kt
+│
+├── security
+│   ├── AgeVerifier.kt
+│   └── ContentModeration.kt
+│
+└── extensions
+    ├── ViewExtensions.kt
+    └── ContextExtensions.kt

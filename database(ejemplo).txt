@@ -1,0 +1,110 @@
+CREATE TABLE users (
+    user_id VARCHAR(36) PRIMARY KEY,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    provider VARCHAR(50) NOT NULL, -- email, google, etc
+    account_status VARCHAR(20) NOT NULL 
+        CHECK (account_status IN ('INCOMPLETO', 'ACTIVO', 'SUSPENDIDO', 'BLOQUEADO')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);CREATE TABLE profiles (
+    user_id VARCHAR(36) PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    fecha_nacimiento DATE NOT NULL,
+    ciudad VARCHAR(100) NOT NULL,
+    genero VARCHAR(30) NOT NULL,
+    sexualidad VARCHAR(30) NOT NULL 
+        CHECK (sexualidad IN (
+            'HETEROSEXUAL',
+            'HOMOSEXUAL',
+            'BISEXUAL',
+            'PANSEXUAL',
+            'ASEXUAL',
+            'PREFIERO_NO_DECIR'
+        )),
+    interes_en VARCHAR(30) NOT NULL 
+        CHECK (interes_en IN ('HOMBRES', 'MUJERES', 'TODOS', 'NO_ESPECIFICA')),
+    intencion VARCHAR(30) NOT NULL 
+        CHECK (intencion IN ('RELACION', 'CONOCER', 'AMISTAD')),
+    signo_zodiacal VARCHAR(20) NOT NULL,
+    perfil_status VARCHAR(20) NOT NULL 
+        CHECK (perfil_status IN ('BORRADOR', 'VISIBLE', 'OCULTO')),
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);CREATE TABLE profile_summary (
+    user_id VARCHAR(36) PRIMARY KEY,
+    resumen TEXT CHECK (LENGTH(resumen) BETWEEN 50 AND 500),
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);CREATE TABLE interests (
+    interest_id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    icono VARCHAR(50),
+    activo BOOLEAN DEFAULT TRUE
+);CREATE TABLE user_interests (
+    user_interest_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(36) NOT NULL,
+    interest_id INT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (interest_id) REFERENCES interests(interest_id),
+    UNIQUE (user_id, interest_id)
+);CREATE TABLE photos (
+    photo_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(36) NOT NULL,
+    photo_url TEXT NOT NULL,
+    orden INT DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);CREATE TABLE preferences (
+    user_id VARCHAR(36) PRIMARY KEY,
+    edad_min INT NOT NULL,
+    edad_max INT NOT NULL,
+    intencion_buscada VARCHAR(30),
+    sexualidad_buscada VARCHAR(30),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);CREATE TABLE matches (
+    match_id VARCHAR(36) PRIMARY KEY,
+    user_a VARCHAR(36) NOT NULL,
+    user_b VARCHAR(36) NOT NULL,
+    score DECIMAL(5,2) NOT NULL,
+    match_status VARCHAR(20) NOT NULL 
+        CHECK (match_status IN ('PENDIENTE', 'MUTUO', 'RECHAZADO')),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_a) REFERENCES users(user_id),
+    FOREIGN KEY (user_b) REFERENCES users(user_id),
+    UNIQUE (user_a, user_b)
+);CREATE TABLE match_decisions (
+    decision_id INT AUTO_INCREMENT PRIMARY KEY,
+    match_id VARCHAR(36) NOT NULL,
+    user_id VARCHAR(36) NOT NULL,
+    decision VARCHAR(10) NOT NULL 
+        CHECK (decision IN ('ACEPTA', 'RECHAZA')),
+    decided_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (match_id) REFERENCES matches(match_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    UNIQUE (match_id, user_id)
+);CREATE TABLE messages (
+    message_id INT AUTO_INCREMENT PRIMARY KEY,
+    match_id VARCHAR(36) NOT NULL,
+    sender_id VARCHAR(36) NOT NULL,
+    contenido TEXT NOT NULL,
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    leido BOOLEAN DEFAULT FALSE,
+    FOREIGN KEY (match_id) REFERENCES matches(match_id),
+    FOREIGN KEY (sender_id) REFERENCES users(user_id)
+);CREATE TABLE blocks (
+    block_id INT AUTO_INCREMENT PRIMARY KEY,
+    blocker_id VARCHAR(36) NOT NULL,
+    blocked_id VARCHAR(36) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (blocker_id) REFERENCES users(user_id),
+    FOREIGN KEY (blocked_id) REFERENCES users(user_id),
+    UNIQUE (blocker_id, blocked_id)
+);CREATE TABLE reports (
+    report_id INT AUTO_INCREMENT PRIMARY KEY,
+    reporter_id VARCHAR(36) NOT NULL,
+    reported_id VARCHAR(36) NOT NULL,
+    motivo VARCHAR(255) NOT NULL,
+    report_status VARCHAR(20) DEFAULT 'PENDIENTE',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (reporter_id) REFERENCES users(user_id),
+    FOREIGN KEY (reported_id) REFERENCES users(user_id)
+);
